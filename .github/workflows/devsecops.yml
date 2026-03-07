@@ -1,8 +1,8 @@
-name: DevSecOps Pipeline
+kname: DevSecOps Pipeline
 
 on:
 push:
-branches: [ "main" ]
+branches: ["main"]
 
 jobs:
 security-scan:
@@ -12,10 +12,11 @@ runs-on: ubuntu-latest
 steps:
   - name: Checkout Code
     uses: actions/checkout@v4
+
   - name: Setup Python
     uses: actions/setup-python@v5
     with:
-    python-version: '3.12'
+      python-version: "3.12"
 
   - name: Install Bandit
     run: pip install bandit
@@ -26,9 +27,23 @@ steps:
   - name: Build Docker Image
     run: docker build -t devsecops-app .
 
-  - name: Scan Dependencies with Trivy
+  - name: Scan Docker Image with Trivy
     uses: aquasecurity/trivy-action@master
     with:
-    scan-type: 'fs'
-    format: 'table'
-    severity: 'HIGH,CRITICAL'
+      image-ref: "devsecops-app"
+      format: "table"
+      exit-code: "1"
+      severity: "CRITICAL,HIGH"
+
+  - name: Login to Docker Hub
+    uses: docker/login-action@v3
+    with:
+      username: ${{ secrets.DOCKER_USERNAME }}
+      password: ${{ secrets.DOCKER_PASSWORD }}
+
+  - name: Push Docker Image
+    run: |
+      docker tag devsecops-app ${{ secrets.DOCKER_USERNAME }}/devsecops-app:latest
+      docker push ${{ secrets.DOCKER_USERNAME }}/devsecops-app:latest
+```
+
