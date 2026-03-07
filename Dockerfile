@@ -1,10 +1,22 @@
-FROM python:3.10-slim
+FROM python:3.12-alpine
 
 WORKDIR /app
 
+# Update alpine packages
+RUN apk update && apk upgrade
+
+# Upgrade pip to latest secure version
+RUN pip install --no-cache-dir --upgrade pip
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
 COPY app/ .
 
-RUN pip install -r requirements.txt
+# Run container as non-root
+RUN adduser -D appuser
+USER appuser
 
 EXPOSE 5000
 
